@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowLeft, Clock, User, Eye } from "lucide-react";
 import Navbar from "@/components/navbar";
-import { useGetBlogPost } from "@workspace/api-client-react";
+import { useGetBlogPost, getGetBlogPostQueryKey } from "@workspace/api-client-react";
 import { useTranslation } from "react-i18next";
 
 function formatDate(str: string | null | undefined) {
@@ -29,7 +29,7 @@ export default function BlogPost() {
   const { t } = useTranslation();
 
   const { data: post, isLoading } = useGetBlogPost(slug ?? "", {
-    query: { enabled: !!slug }
+    query: { enabled: !!slug, queryKey: getGetBlogPostQueryKey(slug ?? "") }
   });
 
   return (

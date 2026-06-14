@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/command";
 import { Badge } from "@/components/ui/badge";
 import { GraduationCap, Globe, LayoutDashboard, BookOpen, Send, User, Shield } from "lucide-react";
-import { useListScholarships, useListCountries } from "@workspace/api-client-react";
+import { useListScholarships, useListCountries, getListCountriesQueryKey } from "@workspace/api-client-react";
 
 interface CommandPaletteProps {
   open: boolean;
@@ -39,7 +39,7 @@ export function CommandPalette({ open, setOpen }: CommandPaletteProps) {
     { query: { enabled: open && query.length > 1, queryKey: ["cmd-scholarships", query] } }
   );
 
-  const { data: countriesData } = useListCountries({ query: { enabled: open } });
+  const { data: countriesData } = useListCountries({ query: { enabled: open, queryKey: getListCountriesQueryKey() } });
 
   const scholarships = scholarshipsData?.data ?? [];
   const countries = (Array.isArray(countriesData) ? countriesData : []).filter((c) =>

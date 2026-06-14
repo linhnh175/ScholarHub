@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowLeft, Calendar, BookOpen } from "lucide-react";
 import Navbar from "@/components/navbar";
-import { useGetCountry, useListScholarships } from "@workspace/api-client-react";
+import { useGetCountry, useListScholarships, getGetCountryQueryKey, getListScholarshipsQueryKey } from "@workspace/api-client-react";
 import { useTranslation } from "react-i18next";
 
 function formatDate(str: string | null | undefined) {
@@ -19,10 +19,10 @@ export default function CountryDetail() {
   const { t } = useTranslation();
   const countryId = parseInt(id ?? "0", 10);
 
-  const { data: country, isLoading: countryLoading } = useGetCountry(countryId, { query: { enabled: !!countryId } });
+  const { data: country, isLoading: countryLoading } = useGetCountry(countryId, { query: { enabled: !!countryId, queryKey: getGetCountryQueryKey(countryId) } });
   const { data: scholarshipsData, isLoading: scholarshipsLoading } = useListScholarships(
     { countryId, limit: 20 },
-    { query: { enabled: !!countryId } }
+    { query: { enabled: !!countryId, queryKey: getListScholarshipsQueryKey({ countryId, limit: 20 }) } }
   );
 
   const scholarships = scholarshipsData?.data ?? [];

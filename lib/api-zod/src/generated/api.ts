@@ -818,6 +818,7 @@ export const ListApplicationsResponseItem = zod.object({
   "status": zod.string(),
   "notes": zod.string().nullish(),
   "appliedAt": zod.string().nullish(),
+  "reminderDate": zod.string().nullish(),
   "createdAt": zod.string(),
   "updatedAt": zod.string().nullish()
 })
@@ -831,7 +832,8 @@ export const CreateApplicationBody = zod.object({
   "userId": zod.string(),
   "scholarshipId": zod.number(),
   "status": zod.string(),
-  "notes": zod.string().optional()
+  "notes": zod.string().optional(),
+  "reminderDate": zod.string().optional()
 })
 
 
@@ -845,7 +847,8 @@ export const UpdateApplicationParams = zod.object({
 export const UpdateApplicationBody = zod.object({
   "status": zod.string().optional(),
   "notes": zod.string().optional(),
-  "appliedAt": zod.string().optional()
+  "appliedAt": zod.string().optional(),
+  "reminderDate": zod.string().optional()
 })
 
 export const UpdateApplicationResponse = zod.object({
@@ -911,6 +914,7 @@ export const UpdateApplicationResponse = zod.object({
   "status": zod.string(),
   "notes": zod.string().nullish(),
   "appliedAt": zod.string().nullish(),
+  "reminderDate": zod.string().nullish(),
   "createdAt": zod.string(),
   "updatedAt": zod.string().nullish()
 })

@@ -227,6 +227,15 @@ const vi = {
     fullyFunded: "Toàn Phần",
     partiallyFunded: "Một Phần",
   },
+  reminder: {
+    set: "Đặt Nhắc Nhở",
+    active: "Đang Nhắc (nhấn để xóa)",
+    cleared: "Đã xóa nhắc nhở",
+    pickDate: "Nhắc tôi vào",
+    pickDateDesc: "Bạn sẽ thấy thông báo trên bảng điều khiển vào ngày này.",
+    confirm: "Đặt Nhắc Nhở",
+    setDesc: "Bạn sẽ được nhắc vào {{date}}",
+  },
   commandPalette: {
     placeholder: "Tìm kiếm học bổng, điểm đến...",
     noResults: "Không tìm thấy kết quả.",

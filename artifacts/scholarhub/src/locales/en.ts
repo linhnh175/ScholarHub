@@ -227,6 +227,15 @@ const en = {
     fullyFunded: "Fully Funded",
     partiallyFunded: "Partially Funded",
   },
+  reminder: {
+    set: "Set Reminder",
+    active: "Reminder Active (click to clear)",
+    cleared: "Reminder cleared",
+    pickDate: "Remind me on",
+    pickDateDesc: "You'll see an alert on the dashboard on this date.",
+    confirm: "Set Reminder",
+    setDesc: "You'll be reminded on {{date}}",
+  },
   commandPalette: {
     placeholder: "Search scholarships, destinations...",
     noResults: "No results found.",

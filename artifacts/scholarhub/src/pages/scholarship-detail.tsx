@@ -6,15 +6,23 @@ import {
   useGetSimilarScholarships,
   useSaveScholarship,
   useCreateApplication,
+  getGetScholarshipQueryKey,
+  getGetSimilarScholarshipsQueryKey,
 } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { ArrowLeft, ExternalLink, Calendar, GraduationCap, Banknote, BookmarkPlus, BookmarkCheck } from "lucide-react";
+import { ArrowLeft, ExternalLink, Calendar, GraduationCap, Banknote, BookmarkPlus, BookmarkCheck, Bell, BellOff } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
+import { saveReminder, removeReminder, hasReminder } from "@/components/deadline-reminders";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 
 const userId = localStorage.getItem("userId") || "user-1";
 
@@ -25,9 +33,15 @@ export default function ScholarshipDetail() {
   const numId = Number(id);
   const [isSaved, setIsSaved] = useState(false);
   const [isTracked, setIsTracked] = useState(false);
+  const [reminderSet, setReminderSet] = useState(() => !!hasReminder(numId));
+  const [reminderOpen, setReminderOpen] = useState(false);
+  const [reminderDate, setReminderDate] = useState(() => {
+    const existing = hasReminder(numId);
+    return existing?.reminderDate ?? "";
+  });
 
-  const { data: scholarship, isLoading } = useGetScholarship(numId, { query: { enabled: !!numId } });
-  const { data: similar } = useGetSimilarScholarships(numId, { query: { enabled: !!numId } });
+  const { data: scholarship, isLoading } = useGetScholarship(numId, { query: { enabled: !!numId, queryKey: getGetScholarshipQueryKey(numId) } });
+  const { data: similar } = useGetSimilarScholarships(numId, { query: { enabled: !!numId, queryKey: getGetSimilarScholarshipsQueryKey(numId) } });
 
   const saveScholarship = useSaveScholarship({
     mutation: {
@@ -46,6 +60,26 @@ export default function ScholarshipDetail() {
       },
     },
   });
+
+  function handleSetReminder() {
+    if (!reminderDate || !scholarship) return;
+    saveReminder({
+      scholarshipId: numId,
+      scholarshipTitle: scholarship.title,
+      applicationDeadline: scholarship.applicationDeadline,
+      reminderDate,
+    });
+    setReminderSet(true);
+    setReminderOpen(false);
+    toast({ title: t("reminder.set"), description: t("reminder.setDesc", { date: new Date(reminderDate).toLocaleDateString() }) });
+  }
+
+  function handleClearReminder() {
+    removeReminder(numId);
+    setReminderSet(false);
+    setReminderDate("");
+    toast({ title: t("reminder.cleared") });
+  }
 
   if (isLoading) {
     return (
@@ -67,6 +101,11 @@ export default function ScholarshipDetail() {
       </div>
     );
   }
+
+  const deadlineDate = new Date(scholarship.applicationDeadline);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const daysLeft = Math.ceil((deadlineDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
 
   return (
     <div className="min-h-screen bg-background">
@@ -94,9 +133,14 @@ export default function ScholarshipDetail() {
             {scholarship.university && (
               <div className="flex items-center"><GraduationCap className="w-4 h-4 mr-2" /> {scholarship.university.name}</div>
             )}
-            <div className="flex items-center text-destructive font-medium">
+            <div className={`flex items-center font-medium ${daysLeft <= 30 ? "text-orange-500" : "text-muted-foreground"}`}>
               <Calendar className="w-4 h-4 mr-2" />
-              {t("scholarships.deadline", { date: new Date(scholarship.applicationDeadline).toLocaleDateString() })}
+              {t("scholarships.deadline", { date: deadlineDate.toLocaleDateString() })}
+              {daysLeft > 0 && daysLeft <= 90 && (
+                <span className="ml-2 text-xs bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400 px-2 py-0.5 rounded-full">
+                  {t("common.daysLeft", { days: daysLeft })}
+                </span>
+              )}
             </div>
           </div>
         </div>
@@ -160,6 +204,40 @@ export default function ScholarshipDetail() {
               >
                 {isTracked ? t("scholarshipDetail.addedToTracker") : t("scholarshipDetail.addToTracker")}
               </Button>
+
+              {/* Reminder Button */}
+              {reminderSet ? (
+                <Button
+                  variant="ghost"
+                  className="w-full text-orange-600 hover:text-orange-700 hover:bg-orange-50 dark:hover:bg-orange-950/30"
+                  size="lg"
+                  onClick={handleClearReminder}
+                >
+                  <BellOff className="w-4 h-4 mr-2" /> {t("reminder.active")}
+                </Button>
+              ) : (
+                <Popover open={reminderOpen} onOpenChange={setReminderOpen}>
+                  <PopoverTrigger asChild>
+                    <Button variant="ghost" className="w-full" size="lg">
+                      <Bell className="w-4 h-4 mr-2" /> {t("reminder.set")}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-72 p-4" align="start">
+                    <p className="text-sm font-medium mb-1">{t("reminder.pickDate")}</p>
+                    <p className="text-xs text-muted-foreground mb-3">{t("reminder.pickDateDesc")}</p>
+                    <input
+                      type="date"
+                      className="w-full border rounded-md px-3 py-2 text-sm bg-background mb-3"
+                      value={reminderDate}
+                      max={scholarship.applicationDeadline}
+                      onChange={(e) => setReminderDate(e.target.value)}
+                    />
+                    <Button className="w-full" size="sm" disabled={!reminderDate} onClick={handleSetReminder}>
+                      {t("reminder.confirm")}
+                    </Button>
+                  </PopoverContent>
+                </Popover>
+              )}
             </CardContent>
           </Card>
 

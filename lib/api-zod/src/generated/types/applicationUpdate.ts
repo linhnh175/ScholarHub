@@ -10,4 +10,5 @@ export interface ApplicationUpdate {
   status?: string;
   notes?: string;
   appliedAt?: string;
+  reminderDate?: string;
 }

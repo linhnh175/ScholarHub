@@ -989,6 +989,7 @@ components:
         status: { type: string }
         notes: { type: ["string", "null"] }
         appliedAt: { type: ["string", "null"] }
+        reminderDate: { type: ["string", "null"] }
         createdAt: { type: string }
         updatedAt: { type: ["string", "null"] }
 
@@ -1000,6 +1001,7 @@ components:
         scholarshipId: { type: integer }
         status: { type: string }
         notes: { type: string }
+        reminderDate: { type: string }
 
     ApplicationUpdate:
       type: object
@@ -1007,6 +1009,7 @@ components:
         status: { type: string }
         notes: { type: string }
         appliedAt: { type: string }
+        reminderDate: { type: string }
 
     StudentProfile:
       type: object

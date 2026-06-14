@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { BookmarkX, ExternalLink, Calendar, GraduationCap, Trash2 } from "lucide-react";
+import { BookmarkX, ExternalLink, Calendar, GraduationCap, Trash2, Bell, BellOff } from "lucide-react";
 import Navbar from "@/components/navbar";
 import { useTranslation } from "react-i18next";
 import {
@@ -19,6 +19,12 @@ import {
   useDeleteApplication,
 } from "@workspace/api-client-react";
 import { useToast } from "@/hooks/use-toast";
+import { DeadlineReminderBanner, saveReminder, removeReminder, hasReminder } from "@/components/deadline-reminders";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 
 const userId = localStorage.getItem("userId") || "user-1";
 
@@ -35,9 +41,65 @@ function formatDate(str: string | null | undefined) {
   return new Date(str).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 }
 
+function ReminderButton({ scholarshipId, scholarshipTitle, applicationDeadline }: { scholarshipId: number; scholarshipTitle: string; applicationDeadline?: string }) {
+  const { t } = useTranslation();
+  const { toast } = useToast();
+  const [isSet, setIsSet] = useState(() => !!hasReminder(scholarshipId));
+  const [open, setOpen] = useState(false);
+  const [date, setDate] = useState(() => hasReminder(scholarshipId)?.reminderDate ?? "");
+
+  function handleSet() {
+    if (!date) return;
+    saveReminder({ scholarshipId, scholarshipTitle, applicationDeadline: applicationDeadline ?? "", reminderDate: date });
+    setIsSet(true);
+    setOpen(false);
+    toast({ title: t("reminder.set"), description: t("reminder.setDesc", { date: new Date(date).toLocaleDateString() }) });
+  }
+
+  function handleClear() {
+    removeReminder(scholarshipId);
+    setIsSet(false);
+    setDate("");
+    toast({ title: t("reminder.cleared") });
+  }
+
+  if (isSet) {
+    return (
+      <Button variant="ghost" size="icon" className="h-8 w-8 text-orange-500 hover:text-orange-600" title={t("reminder.active")} onClick={handleClear}>
+        <BellOff className="h-3.5 w-3.5" />
+      </Button>
+    );
+  }
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-primary" title={t("reminder.set")}>
+          <Bell className="h-3.5 w-3.5" />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="w-64 p-4" align="end">
+        <p className="text-sm font-medium mb-1">{t("reminder.pickDate")}</p>
+        <p className="text-xs text-muted-foreground mb-3">{t("reminder.pickDateDesc")}</p>
+        <input
+          type="date"
+          className="w-full border rounded-md px-3 py-2 text-sm bg-background mb-3"
+          value={date}
+          max={applicationDeadline}
+          onChange={(e) => setDate(e.target.value)}
+        />
+        <Button className="w-full" size="sm" disabled={!date} onClick={handleSet}>
+          {t("reminder.confirm")}
+        </Button>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
 export default function Dashboard() {
   const { t } = useTranslation();
   const { toast } = useToast();
+  const [dismissedReminders, setDismissedReminders] = useState<number[]>([]);
 
   const STATUS_KEYS = ["wishlist", "applied", "interview", "accepted", "rejected"] as const;
 
@@ -80,7 +142,13 @@ export default function Dashboard() {
       <main className="container mx-auto px-4 py-10">
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
           <h1 className="text-3xl font-bold font-serif mb-1">{t("dashboard.title")}</h1>
-          <p className="text-muted-foreground mb-8">{t("dashboard.subtitle")}</p>
+          <p className="text-muted-foreground mb-6">{t("dashboard.subtitle")}</p>
+
+          {/* Deadline Reminder Banners */}
+          <DeadlineReminderBanner
+            key={dismissedReminders.join(",")}
+            onDismiss={(id) => setDismissedReminders((prev) => [...prev, id])}
+          />
 
           {/* Status summary */}
           <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-8">
@@ -128,18 +196,25 @@ export default function Dashboard() {
                             <div className="text-sm text-muted-foreground mt-0.5">
                               {app.scholarship?.organization ?? ""} · {app.scholarship?.degreeLevel ?? ""}
                             </div>
-                            {app.appliedAt && (
-                              <div className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
-                                <Calendar className="h-3 w-3" /> {t("dashboard.applied", { date: formatDate(String(app.appliedAt)) })}
-                              </div>
-                            )}
+                            <div className="flex items-center gap-3 mt-1 flex-wrap">
+                              {app.appliedAt && (
+                                <div className="text-xs text-muted-foreground flex items-center gap-1">
+                                  <Calendar className="h-3 w-3" /> {t("dashboard.applied", { date: formatDate(String(app.appliedAt)) })}
+                                </div>
+                              )}
+                              {app.scholarship?.applicationDeadline && (
+                                <div className="text-xs text-orange-600 flex items-center gap-1">
+                                  <Calendar className="h-3 w-3" /> {t("scholarships.deadline", { date: formatDate(app.scholarship.applicationDeadline) })}
+                                </div>
+                              )}
+                            </div>
                             {app.notes && <div className="text-xs text-muted-foreground mt-1 italic">{app.notes}</div>}
                           </div>
                           <div className="flex items-center gap-2 shrink-0">
                             <Select
                               value={app.status}
                               onValueChange={(val) =>
-                                updateApplication.mutate({ params: { id: app.id }, data: { status: val as "wishlist" | "applied" | "interview" | "accepted" | "rejected" } })
+                                updateApplication.mutate({ id: app.id, data: { status: val as "wishlist" | "applied" | "interview" | "accepted" | "rejected" } })
                               }
                             >
                               <SelectTrigger className="w-32 h-8 text-xs">
@@ -151,6 +226,11 @@ export default function Dashboard() {
                                 ))}
                               </SelectContent>
                             </Select>
+                            <ReminderButton
+                              scholarshipId={app.scholarshipId}
+                              scholarshipTitle={app.scholarship?.title ?? "Scholarship"}
+                              applicationDeadline={app.scholarship?.applicationDeadline}
+                            />
                             {app.scholarship?.applicationLink && (
                               <a href={app.scholarship.applicationLink} target="_blank" rel="noopener noreferrer">
                                 <Button variant="ghost" size="icon" className="h-8 w-8">
@@ -220,6 +300,11 @@ export default function Dashboard() {
                             </div>
                           </div>
                           <div className="flex items-center gap-2 shrink-0">
+                            <ReminderButton
+                              scholarshipId={item.scholarshipId}
+                              scholarshipTitle={item.scholarship?.title ?? "Scholarship"}
+                              applicationDeadline={item.scholarship?.applicationDeadline}
+                            />
                             <Button
                               variant="outline"
                               size="sm"

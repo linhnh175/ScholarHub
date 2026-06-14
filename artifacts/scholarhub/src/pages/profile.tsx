@@ -62,7 +62,7 @@ export default function Profile() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     updateProfile.mutate({
-      params: { userId },
+      userId,
       data: { ...form, gpa: form.gpa ? parseFloat(form.gpa) : undefined } as any,
     });
   };

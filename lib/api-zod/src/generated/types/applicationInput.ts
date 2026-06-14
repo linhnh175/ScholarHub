@@ -11,4 +11,5 @@ export interface ApplicationInput {
   scholarshipId: number;
   status: string;
   notes?: string;
+  reminderDate?: string;
 }

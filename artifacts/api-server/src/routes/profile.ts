@@ -53,11 +53,15 @@ router.patch("/profile/:userId", async (req, res): Promise<void> => {
   let [existing] = await db.select().from(studentProfilesTable).where(eq(studentProfilesTable.userId, params.data.userId));
   let profile: typeof studentProfilesTable.$inferSelect;
 
+  const { gpa: gpaNum, ...restData } = parsed.data;
+  const dbData: Record<string, unknown> = { ...restData };
+  if (gpaNum !== undefined) dbData.gpa = String(gpaNum);
+
   if (!existing) {
-    const [created] = await db.insert(studentProfilesTable).values({ userId: params.data.userId, ...parsed.data, completionScore: 0 }).returning();
+    const [created] = await db.insert(studentProfilesTable).values({ userId: params.data.userId, ...dbData, completionScore: 0 } as Parameters<typeof db.insert>[0] extends never ? never : any).returning();
     profile = created;
   } else {
-    const [updated] = await db.update(studentProfilesTable).set(parsed.data).where(eq(studentProfilesTable.userId, params.data.userId)).returning();
+    const [updated] = await db.update(studentProfilesTable).set(dbData).where(eq(studentProfilesTable.userId, params.data.userId)).returning();
     profile = updated;
   }
 

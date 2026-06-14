@@ -17,6 +17,8 @@ export interface Application {
   notes?: string | null;
   /** @nullable */
   appliedAt?: string | null;
+  /** @nullable */
+  reminderDate?: string | null;
   createdAt: string;
   /** @nullable */
   updatedAt?: string | null;

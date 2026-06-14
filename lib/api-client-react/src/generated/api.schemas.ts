@@ -189,6 +189,8 @@ export interface Application {
   notes?: string | null;
   /** @nullable */
   appliedAt?: string | null;
+  /** @nullable */
+  reminderDate?: string | null;
   createdAt: string;
   /** @nullable */
   updatedAt?: string | null;
@@ -199,12 +201,14 @@ export interface ApplicationInput {
   scholarshipId: number;
   status: string;
   notes?: string;
+  reminderDate?: string;
 }
 
 export interface ApplicationUpdate {
   status?: string;
   notes?: string;
   appliedAt?: string;
+  reminderDate?: string;
 }
 
 export interface StudentProfile {

@@ -156,7 +156,7 @@ export default function Admin() {
                           size="sm"
                           variant="outline"
                           className="text-green-600 border-green-200 hover:bg-green-50 h-7 text-xs"
-                          onClick={() => reviewSubmission.mutate({ params: { id: sub.id }, data: { status: "approved" } })}
+                          onClick={() => reviewSubmission.mutate({ id: sub.id, data: { status: "approved" } })}
                         >
                           {t("admin.approve")}
                         </Button>
@@ -164,7 +164,7 @@ export default function Admin() {
                           size="sm"
                           variant="outline"
                           className="text-red-600 border-red-200 hover:bg-red-50 h-7 text-xs"
-                          onClick={() => reviewSubmission.mutate({ params: { id: sub.id }, data: { status: "rejected" } })}
+                          onClick={() => reviewSubmission.mutate({ id: sub.id, data: { status: "rejected" } })}
                         >
                           {t("admin.reject")}
                         </Button>

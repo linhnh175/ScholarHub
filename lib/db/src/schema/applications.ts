@@ -10,6 +10,7 @@ export const applicationsTable = pgTable("applications", {
   status: text("status").notNull().default("Interested"),
   notes: text("notes"),
   appliedAt: timestamp("applied_at", { withTimezone: true }),
+  reminderDate: text("reminder_date"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 });
