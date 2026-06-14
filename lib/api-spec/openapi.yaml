@@ -3,20 +3,44 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: ScholarHub API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: scholarships
+    description: Scholarship opportunities
+  - name: categories
+    description: Scholarship categories
+  - name: countries
+    description: Countries
+  - name: universities
+    description: Universities
+  - name: saved
+    description: Saved scholarships
+  - name: applications
+    description: Application tracker
+  - name: profile
+    description: Student profile
+  - name: blog
+    description: Blog posts
+  - name: newsletter
+    description: Newsletter subscriptions
+  - name: submissions
+    description: Opportunity submissions
+  - name: admin
+    description: Admin operations
+  - name: stats
+    description: Platform statistics
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +48,757 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ─── Scholarships ────────────────────────────────────────────────────────────
+  /scholarships:
+    get:
+      operationId: listScholarships
+      tags: [scholarships]
+      summary: List scholarships with filtering and pagination
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 20 }
+        - name: search
+          in: query
+          schema: { type: string }
+        - name: countryId
+          in: query
+          schema: { type: integer }
+        - name: degreeLevel
+          in: query
+          schema: { type: string }
+        - name: fundingType
+          in: query
+          schema: { type: string }
+        - name: categoryId
+          in: query
+          schema: { type: integer }
+        - name: deadline
+          in: query
+          schema: { type: string }
+        - name: featured
+          in: query
+          schema: { type: boolean }
+        - name: fieldOfStudy
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Paginated scholarship list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedScholarships"
+
+    post:
+      operationId: createScholarship
+      tags: [scholarships]
+      summary: Create a new scholarship (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScholarshipInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Scholarship"
+
+  /scholarships/featured:
+    get:
+      operationId: getFeaturedScholarships
+      tags: [scholarships]
+      summary: Get featured scholarships for homepage
+      responses:
+        "200":
+          description: Featured scholarships
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Scholarship"
+
+  /scholarships/latest:
+    get:
+      operationId: getLatestScholarships
+      tags: [scholarships]
+      summary: Get latest scholarships
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, default: 8 }
+      responses:
+        "200":
+          description: Latest scholarships
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Scholarship"
+
+  /scholarships/deadline-soon:
+    get:
+      operationId: getDeadlineSoonScholarships
+      tags: [scholarships]
+      summary: Scholarships with deadlines coming up soon
+      parameters:
+        - name: days
+          in: query
+          schema: { type: integer, default: 30 }
+      responses:
+        "200":
+          description: Deadline soon scholarships
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Scholarship"
+
+  /scholarships/{id}:
+    get:
+      operationId: getScholarship
+      tags: [scholarships]
+      summary: Get a single scholarship by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Scholarship
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Scholarship"
+        "404":
+          description: Not found
+
+    patch:
+      operationId: updateScholarship
+      tags: [scholarships]
+      summary: Update a scholarship (admin only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScholarshipUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Scholarship"
+
+    delete:
+      operationId: deleteScholarship
+      tags: [scholarships]
+      summary: Delete a scholarship (admin only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Deleted
+
+  /scholarships/{id}/similar:
+    get:
+      operationId: getSimilarScholarships
+      tags: [scholarships]
+      summary: Get similar scholarships based on category and degree level
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Similar scholarships
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Scholarship"
+
+  # ─── Categories ──────────────────────────────────────────────────────────────
+  /categories:
+    get:
+      operationId: listCategories
+      tags: [categories]
+      summary: List all categories
+      responses:
+        "200":
+          description: Categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Category"
+
+    post:
+      operationId: createCategory
+      tags: [categories]
+      summary: Create a category (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategoryInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Category"
+
+  # ─── Countries ───────────────────────────────────────────────────────────────
+  /countries:
+    get:
+      operationId: listCountries
+      tags: [countries]
+      summary: List all countries with scholarship counts
+      responses:
+        "200":
+          description: Countries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Country"
+
+    post:
+      operationId: createCountry
+      tags: [countries]
+      summary: Create a country (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CountryInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Country"
+
+  /countries/{id}:
+    get:
+      operationId: getCountry
+      tags: [countries]
+      summary: Get a country with its scholarships
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Country
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Country"
+
+  # ─── Universities ─────────────────────────────────────────────────────────────
+  /universities:
+    get:
+      operationId: listUniversities
+      tags: [universities]
+      summary: List universities
+      parameters:
+        - name: countryId
+          in: query
+          schema: { type: integer }
+        - name: search
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Universities
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/University"
+
+    post:
+      operationId: createUniversity
+      tags: [universities]
+      summary: Create a university (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UniversityInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/University"
+
+  # ─── Saved Scholarships ───────────────────────────────────────────────────────
+  /saved:
+    get:
+      operationId: listSavedScholarships
+      tags: [saved]
+      summary: List saved scholarships for authenticated user
+      parameters:
+        - name: userId
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Saved scholarships
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SavedScholarship"
+
+    post:
+      operationId: saveScholarship
+      tags: [saved]
+      summary: Save a scholarship
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SavedScholarshipInput"
+      responses:
+        "201":
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedScholarship"
+
+  /saved/{id}:
+    delete:
+      operationId: removeSaved
+      tags: [saved]
+      summary: Remove a saved scholarship by saved record ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Removed
+
+  # ─── Application Tracker ─────────────────────────────────────────────────────
+  /applications:
+    get:
+      operationId: listApplications
+      tags: [applications]
+      summary: List application tracker entries for a user
+      parameters:
+        - name: userId
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Applications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Application"
+
+    post:
+      operationId: createApplication
+      tags: [applications]
+      summary: Add scholarship to application tracker
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApplicationInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Application"
+
+  /applications/{id}:
+    patch:
+      operationId: updateApplication
+      tags: [applications]
+      summary: Update application status/notes
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApplicationUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Application"
+
+    delete:
+      operationId: deleteApplication
+      tags: [applications]
+      summary: Remove from tracker
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── Student Profile ──────────────────────────────────────────────────────────
+  /profile/{userId}:
+    get:
+      operationId: getProfile
+      tags: [profile]
+      summary: Get student profile
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudentProfile"
+        "404":
+          description: Not found
+
+    patch:
+      operationId: updateProfile
+      tags: [profile]
+      summary: Update student profile
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudentProfileUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudentProfile"
+
+  /profile/{userId}/recommendations:
+    get:
+      operationId: getRecommendations
+      tags: [profile]
+      summary: Get personalized scholarship recommendations based on profile
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Recommended scholarships
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Scholarship"
+
+  # ─── Blog ────────────────────────────────────────────────────────────────────
+  /blog:
+    get:
+      operationId: listBlogPosts
+      tags: [blog]
+      summary: List blog posts
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 10 }
+        - name: category
+          in: query
+          schema: { type: string }
+        - name: tag
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Paginated blog posts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedBlogPosts"
+
+    post:
+      operationId: createBlogPost
+      tags: [blog]
+      summary: Create a blog post (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BlogPostInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlogPost"
+
+  /blog/{slug}:
+    get:
+      operationId: getBlogPost
+      tags: [blog]
+      summary: Get a blog post by slug
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Blog post
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlogPost"
+        "404":
+          description: Not found
+
+  /blog/{id}/update:
+    patch:
+      operationId: updateBlogPost
+      tags: [blog]
+      summary: Update a blog post (admin only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BlogPostUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlogPost"
+
+  # ─── Newsletter ───────────────────────────────────────────────────────────────
+  /newsletter:
+    post:
+      operationId: subscribeNewsletter
+      tags: [newsletter]
+      summary: Subscribe to newsletter
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewsletterInput"
+      responses:
+        "201":
+          description: Subscribed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NewsletterSubscriber"
+
+  # ─── Submissions ──────────────────────────────────────────────────────────────
+  /submissions:
+    get:
+      operationId: listSubmissions
+      tags: [submissions]
+      summary: List opportunity submissions (admin only)
+      parameters:
+        - name: status
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Submissions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Submission"
+
+    post:
+      operationId: submitOpportunity
+      tags: [submissions]
+      summary: Submit an opportunity for review
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubmissionInput"
+      responses:
+        "201":
+          description: Submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Submission"
+
+  /submissions/{id}/review:
+    patch:
+      operationId: reviewSubmission
+      tags: [submissions]
+      summary: Approve or reject a submission (admin only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubmissionReview"
+      responses:
+        "200":
+          description: Reviewed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Submission"
+
+  # ─── Stats ───────────────────────────────────────────────────────────────────
+  /stats/platform:
+    get:
+      operationId: getPlatformStats
+      tags: [stats]
+      summary: Get platform-wide statistics for homepage and admin
+      responses:
+        "200":
+          description: Platform statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlatformStats"
+
+  /stats/admin:
+    get:
+      operationId: getAdminStats
+      tags: [admin, stats]
+      summary: Get detailed admin dashboard statistics
+      responses:
+        "200":
+          description: Admin statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminStats"
+
+  /stats/destinations:
+    get:
+      operationId: getTopDestinations
+      tags: [stats]
+      summary: Top study destinations by scholarship count
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, default: 6 }
+      responses:
+        "200":
+          description: Top destinations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DestinationStat"
+
+  # ─── Admin ───────────────────────────────────────────────────────────────────
+  /admin/users:
+    get:
+      operationId: listAdminUsers
+      tags: [admin]
+      summary: List all users (admin only)
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 20 }
+      responses:
+        "200":
+          description: Paginated users
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedUsers"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +806,427 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    # ── Core entities ────────────────────────────────────────────────────────
+
+    Scholarship:
+      type: object
+      required: [id, title, description, fundingType, degreeLevel, applicationDeadline, createdAt]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        description: { type: string }
+        fundingAmount: { type: ["string", "null"] }
+        fundingType: { type: string }
+        degreeLevel: { type: string }
+        fieldOfStudy: { type: ["string", "null"] }
+        country: { $ref: "#/components/schemas/Country" }
+        university: { $ref: "#/components/schemas/University" }
+        organization: { type: ["string", "null"] }
+        applicationDeadline: { type: string }
+        eligibilityRequirements: { type: ["string", "null"] }
+        languageRequirements: { type: ["string", "null"] }
+        applicationLink: { type: ["string", "null"] }
+        tags: { type: array, items: { type: string } }
+        isFeatured: { type: boolean }
+        isFullyFunded: { type: boolean }
+        viewCount: { type: integer }
+        category: { $ref: "#/components/schemas/Category" }
+        coverageDetails: { type: ["string", "null"] }
+        citizenshipEligibility: { type: ["string", "null"] }
+        createdAt: { type: string }
+        updatedAt: { type: ["string", "null"] }
+
+    ScholarshipInput:
+      type: object
+      required: [title, description, fundingType, degreeLevel, applicationDeadline]
+      properties:
+        title: { type: string }
+        description: { type: string }
+        fundingAmount: { type: string }
+        fundingType: { type: string }
+        degreeLevel: { type: string }
+        fieldOfStudy: { type: string }
+        countryId: { type: ["integer", "null"] }
+        universityId: { type: ["integer", "null"] }
+        categoryId: { type: ["integer", "null"] }
+        organization: { type: string }
+        applicationDeadline: { type: string }
+        eligibilityRequirements: { type: string }
+        languageRequirements: { type: string }
+        applicationLink: { type: string }
+        tags: { type: array, items: { type: string } }
+        isFeatured: { type: boolean }
+        isFullyFunded: { type: boolean }
+        coverageDetails: { type: string }
+        citizenshipEligibility: { type: string }
+
+    ScholarshipUpdate:
+      type: object
+      properties:
+        title: { type: string }
+        description: { type: string }
+        fundingAmount: { type: string }
+        fundingType: { type: string }
+        degreeLevel: { type: string }
+        fieldOfStudy: { type: string }
+        countryId: { type: ["integer", "null"] }
+        universityId: { type: ["integer", "null"] }
+        categoryId: { type: ["integer", "null"] }
+        organization: { type: string }
+        applicationDeadline: { type: string }
+        eligibilityRequirements: { type: string }
+        languageRequirements: { type: string }
+        applicationLink: { type: string }
+        tags: { type: array, items: { type: string } }
+        isFeatured: { type: boolean }
+        isFullyFunded: { type: boolean }
+        coverageDetails: { type: string }
+        citizenshipEligibility: { type: string }
+
+    PaginatedScholarships:
+      type: object
+      required: [data, total, page, limit, totalPages]
+      properties:
+        data:
+          type: array
+          items: { $ref: "#/components/schemas/Scholarship" }
+        total: { type: integer }
+        page: { type: integer }
+        limit: { type: integer }
+        totalPages: { type: integer }
+
+    Category:
+      type: object
+      required: [id, name, slug]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        slug: { type: string }
+        description: { type: ["string", "null"] }
+        icon: { type: ["string", "null"] }
+        scholarshipCount: { type: ["integer", "null"] }
+
+    CategoryInput:
+      type: object
+      required: [name, slug]
+      properties:
+        name: { type: string }
+        slug: { type: string }
+        description: { type: string }
+        icon: { type: string }
+
+    Country:
+      type: object
+      required: [id, name, code]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        code: { type: string }
+        flagEmoji: { type: ["string", "null"] }
+        continent: { type: ["string", "null"] }
+        description: { type: ["string", "null"] }
+        scholarshipCount: { type: ["integer", "null"] }
+
+    CountryInput:
+      type: object
+      required: [name, code]
+      properties:
+        name: { type: string }
+        code: { type: string }
+        flagEmoji: { type: string }
+        continent: { type: string }
+        description: { type: string }
+
+    University:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        website: { type: ["string", "null"] }
+        logoUrl: { type: ["string", "null"] }
+        country: { $ref: "#/components/schemas/Country" }
+        ranking: { type: ["integer", "null"] }
+        scholarshipCount: { type: ["integer", "null"] }
+
+    UniversityInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+        website: { type: string }
+        logoUrl: { type: string }
+        countryId: { type: ["integer", "null"] }
+        ranking: { type: integer }
+
+    SavedScholarship:
+      type: object
+      required: [id, userId, scholarshipId, createdAt]
+      properties:
+        id: { type: integer }
+        userId: { type: string }
+        scholarshipId: { type: integer }
+        scholarship: { $ref: "#/components/schemas/Scholarship" }
+        createdAt: { type: string }
+
+    SavedScholarshipInput:
+      type: object
+      required: [userId, scholarshipId]
+      properties:
+        userId: { type: string }
+        scholarshipId: { type: integer }
+
+    Application:
+      type: object
+      required: [id, userId, scholarshipId, status, createdAt]
+      properties:
+        id: { type: integer }
+        userId: { type: string }
+        scholarshipId: { type: integer }
+        scholarship: { $ref: "#/components/schemas/Scholarship" }
+        status: { type: string }
+        notes: { type: ["string", "null"] }
+        appliedAt: { type: ["string", "null"] }
+        createdAt: { type: string }
+        updatedAt: { type: ["string", "null"] }
+
+    ApplicationInput:
+      type: object
+      required: [userId, scholarshipId, status]
+      properties:
+        userId: { type: string }
+        scholarshipId: { type: integer }
+        status: { type: string }
+        notes: { type: string }
+
+    ApplicationUpdate:
+      type: object
+      properties:
+        status: { type: string }
+        notes: { type: string }
+        appliedAt: { type: string }
+
+    StudentProfile:
+      type: object
+      required: [id, userId]
+      properties:
+        id: { type: integer }
+        userId: { type: string }
+        firstName: { type: ["string", "null"] }
+        lastName: { type: ["string", "null"] }
+        email: { type: ["string", "null"] }
+        nationality: { type: ["string", "null"] }
+        currentCountry: { type: ["string", "null"] }
+        degreeLevel: { type: ["string", "null"] }
+        fieldOfStudy: { type: ["string", "null"] }
+        gpa: { type: ["number", "null"] }
+        languageScores: { type: ["string", "null"] }
+        preferredCountries: { type: array, items: { type: string } }
+        preferredFields: { type: array, items: { type: string } }
+        bio: { type: ["string", "null"] }
+        completionScore: { type: integer }
+        role: { type: string }
+        createdAt: { type: string }
+
+    StudentProfileUpdate:
+      type: object
+      properties:
+        firstName: { type: string }
+        lastName: { type: string }
+        nationality: { type: string }
+        currentCountry: { type: string }
+        degreeLevel: { type: string }
+        fieldOfStudy: { type: string }
+        gpa: { type: number }
+        languageScores: { type: string }
+        preferredCountries: { type: array, items: { type: string } }
+        preferredFields: { type: array, items: { type: string } }
+        bio: { type: string }
+
+    BlogPost:
+      type: object
+      required: [id, title, slug, content, createdAt]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        slug: { type: string }
+        excerpt: { type: ["string", "null"] }
+        content: { type: string }
+        coverImage: { type: ["string", "null"] }
+        category: { type: ["string", "null"] }
+        tags: { type: array, items: { type: string } }
+        authorId: { type: ["string", "null"] }
+        authorName: { type: ["string", "null"] }
+        published: { type: boolean }
+        readTime: { type: ["integer", "null"] }
+        viewCount: { type: integer }
+        createdAt: { type: string }
+        updatedAt: { type: ["string", "null"] }
+
+    BlogPostInput:
+      type: object
+      required: [title, slug, content]
+      properties:
+        title: { type: string }
+        slug: { type: string }
+        excerpt: { type: string }
+        content: { type: string }
+        coverImage: { type: string }
+        category: { type: string }
+        tags: { type: array, items: { type: string } }
+        authorId: { type: string }
+        authorName: { type: string }
+        published: { type: boolean }
+        readTime: { type: integer }
+
+    BlogPostUpdate:
+      type: object
+      properties:
+        title: { type: string }
+        excerpt: { type: string }
+        content: { type: string }
+        coverImage: { type: string }
+        category: { type: string }
+        tags: { type: array, items: { type: string } }
+        published: { type: boolean }
+        readTime: { type: integer }
+
+    PaginatedBlogPosts:
+      type: object
+      required: [data, total, page, limit, totalPages]
+      properties:
+        data:
+          type: array
+          items: { $ref: "#/components/schemas/BlogPost" }
+        total: { type: integer }
+        page: { type: integer }
+        limit: { type: integer }
+        totalPages: { type: integer }
+
+    NewsletterSubscriber:
+      type: object
+      required: [id, email, createdAt]
+      properties:
+        id: { type: integer }
+        email: { type: string }
+        firstName: { type: ["string", "null"] }
+        preferences: { type: array, items: { type: string } }
+        createdAt: { type: string }
+
+    NewsletterInput:
+      type: object
+      required: [email]
+      properties:
+        email: { type: string }
+        firstName: { type: string }
+        preferences: { type: array, items: { type: string } }
+
+    Submission:
+      type: object
+      required: [id, title, organization, submitterEmail, status, createdAt]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        description: { type: ["string", "null"] }
+        organization: { type: string }
+        submitterName: { type: ["string", "null"] }
+        submitterEmail: { type: string }
+        applicationLink: { type: ["string", "null"] }
+        applicationDeadline: { type: ["string", "null"] }
+        degreeLevel: { type: ["string", "null"] }
+        fundingType: { type: ["string", "null"] }
+        status: { type: string }
+        adminNotes: { type: ["string", "null"] }
+        createdAt: { type: string }
+
+    SubmissionInput:
+      type: object
+      required: [title, organization, submitterEmail]
+      properties:
+        title: { type: string }
+        description: { type: string }
+        organization: { type: string }
+        submitterName: { type: string }
+        submitterEmail: { type: string }
+        applicationLink: { type: string }
+        applicationDeadline: { type: string }
+        degreeLevel: { type: string }
+        fundingType: { type: string }
+
+    SubmissionReview:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string }
+        adminNotes: { type: string }
+
+    PlatformStats:
+      type: object
+      required: [totalScholarships, totalCountries, totalUniversities, totalStudents]
+      properties:
+        totalScholarships: { type: integer }
+        totalCountries: { type: integer }
+        totalUniversities: { type: integer }
+        totalStudents: { type: integer }
+        totalApplications: { type: integer }
+        fullyFundedCount: { type: integer }
+        newThisMonth: { type: integer }
+        activeDeadlines: { type: integer }
+
+    AdminStats:
+      type: object
+      required: [totalUsers, totalScholarships, totalApplications, totalBlogPosts]
+      properties:
+        totalUsers: { type: integer }
+        totalScholarships: { type: integer }
+        totalApplications: { type: integer }
+        totalBlogPosts: { type: integer }
+        pendingSubmissions: { type: integer }
+        newsletterSubscribers: { type: integer }
+        savedScholarships: { type: integer }
+        scholarshipsByFundingType: { type: array, items: { $ref: "#/components/schemas/CountStat" } }
+        scholarshipsByDegreeLevel: { type: array, items: { $ref: "#/components/schemas/CountStat" } }
+        applicationsByStatus: { type: array, items: { $ref: "#/components/schemas/CountStat" } }
+
+    CountStat:
+      type: object
+      required: [label, count]
+      properties:
+        label: { type: string }
+        count: { type: integer }
+
+    DestinationStat:
+      type: object
+      required: [id, name, code, scholarshipCount]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        code: { type: string }
+        flagEmoji: { type: ["string", "null"] }
+        scholarshipCount: { type: integer }
+
+    AdminUser:
+      type: object
+      required: [id, userId, email, role, createdAt]
+      properties:
+        id: { type: integer }
+        userId: { type: string }
+        email: { type: ["string", "null"] }
+        firstName: { type: ["string", "null"] }
+        lastName: { type: ["string", "null"] }
+        role: { type: string }
+        createdAt: { type: string }
+
+    PaginatedUsers:
+      type: object
+      required: [data, total, page, limit, totalPages]
+      properties:
+        data:
+          type: array
+          items: { $ref: "#/components/schemas/AdminUser" }
+        total: { type: integer }
+        page: { type: integer }
+        limit: { type: integer }
+        totalPages: { type: integer }
