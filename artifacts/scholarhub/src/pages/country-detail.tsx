@@ -7,6 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowLeft, Calendar, BookOpen } from "lucide-react";
 import Navbar from "@/components/navbar";
 import { useGetCountry, useListScholarships } from "@workspace/api-client-react";
+import { useTranslation } from "react-i18next";
 
 function formatDate(str: string | null | undefined) {
   if (!str) return null;
@@ -15,6 +16,7 @@ function formatDate(str: string | null | undefined) {
 
 export default function CountryDetail() {
   const { id } = useParams();
+  const { t } = useTranslation();
   const countryId = parseInt(id ?? "0", 10);
 
   const { data: country, isLoading: countryLoading } = useGetCountry(countryId, { query: { enabled: !!countryId } });
@@ -31,7 +33,7 @@ export default function CountryDetail() {
       <main className="container mx-auto px-4 py-10">
         <Link href="/countries">
           <Button variant="ghost" size="sm" className="mb-6 -ml-2">
-            <ArrowLeft className="h-4 w-4 mr-1" /> Back to Destinations
+            <ArrowLeft className="h-4 w-4 mr-1" /> {t("countryDetail.back")}
           </Button>
         </Link>
 
@@ -53,7 +55,7 @@ export default function CountryDetail() {
         ) : null}
 
         <h2 className="text-xl font-semibold font-serif mb-4">
-          Available Scholarships {scholarships.length > 0 && `(${scholarships.length})`}
+          {t("countryDetail.available")} {scholarships.length > 0 && `(${scholarships.length})`}
         </h2>
 
         {scholarshipsLoading ? (
@@ -63,7 +65,7 @@ export default function CountryDetail() {
         ) : scholarships.length === 0 ? (
           <div className="text-center py-16 text-muted-foreground">
             <BookOpen className="h-10 w-10 mx-auto mb-3 opacity-30" />
-            <p>No scholarships available for this country yet.</p>
+            <p>{t("countryDetail.noScholarships")}</p>
           </div>
         ) : (
           <div className="space-y-3">
@@ -87,7 +89,7 @@ export default function CountryDetail() {
                       </div>
                     </div>
                     <Link href={`/scholarships/${s.id}`}>
-                      <Button size="sm" variant="outline">View</Button>
+                      <Button size="sm" variant="outline">{t("countryDetail.view")}</Button>
                     </Link>
                   </CardContent>
                 </Card>

@@ -6,6 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowLeft, Clock, User, Eye } from "lucide-react";
 import Navbar from "@/components/navbar";
 import { useGetBlogPost } from "@workspace/api-client-react";
+import { useTranslation } from "react-i18next";
 
 function formatDate(str: string | null | undefined) {
   if (!str) return "";
@@ -16,7 +17,7 @@ function renderMarkdown(content: string): string {
   return content
     .replace(/^# (.+)$/gm, '<h1 class="text-2xl font-bold font-serif mt-8 mb-3">$1</h1>')
     .replace(/^## (.+)$/gm, '<h2 class="text-xl font-semibold font-serif mt-6 mb-2">$1</h2>')
-    .replace(/^### (.+)$/gm, '<h3 class="text-lg font-semibold mt-4 mb-2">$3</h3>')
+    .replace(/^### (.+)$/gm, '<h3 class="text-lg font-semibold mt-4 mb-2">$1</h3>')
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/\*(.+?)\*/g, '<em>$1</em>')
     .replace(/\n\n/g, '</p><p class="mb-4">')
@@ -25,6 +26,7 @@ function renderMarkdown(content: string): string {
 
 export default function BlogPost() {
   const { slug } = useParams();
+  const { t } = useTranslation();
 
   const { data: post, isLoading } = useGetBlogPost(slug ?? "", {
     query: { enabled: !!slug }
@@ -36,7 +38,7 @@ export default function BlogPost() {
       <main className="container mx-auto px-4 py-10 max-w-3xl">
         <Link href="/blog">
           <Button variant="ghost" size="sm" className="mb-6 -ml-2">
-            <ArrowLeft className="h-4 w-4 mr-1" /> Back to Resources
+            <ArrowLeft className="h-4 w-4 mr-1" /> {t("blog.back")}
           </Button>
         </Link>
 
@@ -53,7 +55,7 @@ export default function BlogPost() {
                 <Badge variant="secondary">{post.category}</Badge>
                 {post.readTime && (
                   <span className="text-sm text-muted-foreground flex items-center gap-1">
-                    <Clock className="h-3.5 w-3.5" /> {post.readTime} min read
+                    <Clock className="h-3.5 w-3.5" /> {t("blog.minRead", { min: post.readTime })}
                   </span>
                 )}
                 {post.viewCount != null && (
@@ -97,8 +99,8 @@ export default function BlogPost() {
           </motion.article>
         ) : (
           <div className="text-center py-16 text-muted-foreground">
-            <p>Blog post not found.</p>
-            <Link href="/blog"><Button className="mt-4">Back to Resources</Button></Link>
+            <p>{t("common.notFound")}</p>
+            <Link href="/blog"><Button className="mt-4">{t("blog.back")}</Button></Link>
           </div>
         )}
       </main>

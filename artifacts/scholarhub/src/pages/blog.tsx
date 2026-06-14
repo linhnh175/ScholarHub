@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Clock, User } from "lucide-react";
 import Navbar from "@/components/navbar";
 import { useListBlogPosts } from "@workspace/api-client-react";
+import { useTranslation } from "react-i18next";
 
 const CATEGORIES = ["All", "Scholarships", "Application Tips", "Country Guides", "Study Abroad"];
 
@@ -17,6 +18,7 @@ function formatDate(str: string | null | undefined) {
 }
 
 export default function Blog() {
+  const { t } = useTranslation();
   const [activeCategory, setActiveCategory] = useState<string | undefined>(undefined);
   const [page, setPage] = useState(1);
 
@@ -34,8 +36,8 @@ export default function Blog() {
       <main className="container mx-auto px-4 py-10">
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
           <div className="mb-8">
-            <h1 className="text-3xl font-bold font-serif mb-2">ScholarHub Resources</h1>
-            <p className="text-muted-foreground">Guides, tips, and insights for your scholarship journey</p>
+            <h1 className="text-3xl font-bold font-serif mb-2">{t("blog.title")}</h1>
+            <p className="text-muted-foreground">{t("blog.subtitle")}</p>
           </div>
 
           {/* Category filters */}
@@ -49,7 +51,7 @@ export default function Blog() {
                   size="sm"
                   onClick={() => { setActiveCategory(val); setPage(1); }}
                 >
-                  {cat}
+                  {cat === "All" ? t("blog.all") : cat}
                 </Button>
               );
             })}
@@ -61,7 +63,7 @@ export default function Blog() {
             </div>
           ) : posts.length === 0 ? (
             <div className="text-center py-16 text-muted-foreground">
-              <p>No articles found.</p>
+              <p>{t("blog.noArticles")}</p>
             </div>
           ) : (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -79,7 +81,7 @@ export default function Blog() {
                           <Badge variant="secondary" className="text-xs">{post.category}</Badge>
                           {post.readTime && (
                             <span className="text-xs text-muted-foreground flex items-center gap-1">
-                              <Clock className="h-3 w-3" /> {post.readTime} min read
+                              <Clock className="h-3 w-3" /> {t("blog.minRead", { min: post.readTime })}
                             </span>
                           )}
                         </div>
@@ -114,11 +116,11 @@ export default function Blog() {
           {totalPages > 1 && (
             <div className="flex items-center justify-center gap-2 mt-10">
               <Button variant="outline" size="sm" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1}>
-                Previous
+                {t("blog.previous")}
               </Button>
-              <span className="text-sm text-muted-foreground">Page {page} of {totalPages}</span>
+              <span className="text-sm text-muted-foreground">{t("blog.page", { page, total: totalPages })}</span>
               <Button variant="outline" size="sm" onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page === totalPages}>
-                Next
+                {t("blog.next")}
               </Button>
             </div>
           )}

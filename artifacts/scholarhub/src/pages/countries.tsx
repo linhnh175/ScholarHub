@@ -3,11 +3,12 @@ import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Globe } from "lucide-react";
 import Navbar from "@/components/navbar";
 import { useListCountries } from "@workspace/api-client-react";
+import { useTranslation } from "react-i18next";
 
 export default function Countries() {
+  const { t } = useTranslation();
   const { data: countries, isLoading } = useListCountries();
   const list = Array.isArray(countries) ? countries : [];
 
@@ -17,8 +18,8 @@ export default function Countries() {
       <main className="container mx-auto px-4 py-10">
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
           <div className="mb-8">
-            <h1 className="text-3xl font-bold font-serif mb-2">Explore Destinations</h1>
-            <p className="text-muted-foreground">Discover scholarship opportunities in {list.length} countries worldwide</p>
+            <h1 className="text-3xl font-bold font-serif mb-2">{t("countries.title")}</h1>
+            <p className="text-muted-foreground">{t("countries.subtitle", { count: list.length })}</p>
           </div>
 
           {isLoading ? (
@@ -43,7 +44,7 @@ export default function Countries() {
                           <p className="text-xs text-muted-foreground mt-0.5">{country.continent}</p>
                         </div>
                         <Badge variant="secondary" className="text-xs">
-                          {(country as any).scholarshipCount ?? 0} scholarships
+                          {(country as any).scholarshipCount ?? 0} {t("countries.scholarships")}
                         </Badge>
                       </CardContent>
                     </Card>

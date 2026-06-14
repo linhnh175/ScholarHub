@@ -2,13 +2,14 @@ import { useState } from "react";
 import { Link } from "wouter";
 import { motion } from "framer-motion";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BookmarkX, ExternalLink, Calendar, GraduationCap, Trash2 } from "lucide-react";
 import Navbar from "@/components/navbar";
+import { useTranslation } from "react-i18next";
 import {
   useListSavedScholarships,
   useRemoveSaved,
@@ -29,21 +30,16 @@ const STATUS_COLORS: Record<string, string> = {
   rejected: "bg-red-100 text-red-700",
 };
 
-const STATUS_LABELS: Record<string, string> = {
-  wishlist: "Wishlist",
-  applied: "Applied",
-  interview: "Interview",
-  accepted: "Accepted",
-  rejected: "Rejected",
-};
-
 function formatDate(str: string | null | undefined) {
   if (!str) return null;
   return new Date(str).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 }
 
 export default function Dashboard() {
+  const { t } = useTranslation();
   const { toast } = useToast();
+
+  const STATUS_KEYS = ["wishlist", "applied", "interview", "accepted", "rejected"] as const;
 
   const { data: saved, isLoading: savedLoading, refetch: refetchSaved } = useListSavedScholarships(
     { userId },
@@ -55,39 +51,19 @@ export default function Dashboard() {
   );
 
   const removeSaved = useRemoveSaved({
-    mutation: {
-      onSuccess: () => {
-        refetchSaved();
-        toast({ title: "Removed from saved" });
-      },
-    },
+    mutation: { onSuccess: () => { refetchSaved(); toast({ title: "Removed from saved" }); } },
   });
 
   const createApplication = useCreateApplication({
-    mutation: {
-      onSuccess: () => {
-        refetchApps();
-        toast({ title: "Added to tracker" });
-      },
-    },
+    mutation: { onSuccess: () => { refetchApps(); toast({ title: t("dashboard.applications") }); } },
   });
 
   const updateApplication = useUpdateApplication({
-    mutation: {
-      onSuccess: () => {
-        refetchApps();
-        toast({ title: "Status updated" });
-      },
-    },
+    mutation: { onSuccess: () => { refetchApps(); toast({ title: "Status updated" }); } },
   });
 
   const deleteApplication = useDeleteApplication({
-    mutation: {
-      onSuccess: () => {
-        refetchApps();
-        toast({ title: "Removed from tracker" });
-      },
-    },
+    mutation: { onSuccess: () => { refetchApps(); toast({ title: "Removed from tracker" }); } },
   });
 
   const savedList = Array.isArray(saved) ? saved : [];
@@ -103,23 +79,23 @@ export default function Dashboard() {
       <Navbar />
       <main className="container mx-auto px-4 py-10">
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
-          <h1 className="text-3xl font-bold font-serif mb-1">Student Dashboard</h1>
-          <p className="text-muted-foreground mb-8">Track your scholarship journey</p>
+          <h1 className="text-3xl font-bold font-serif mb-1">{t("dashboard.title")}</h1>
+          <p className="text-muted-foreground mb-8">{t("dashboard.subtitle")}</p>
 
           {/* Status summary */}
           <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-8">
-            {Object.entries(STATUS_LABELS).map(([key, label]) => (
+            {STATUS_KEYS.map((key) => (
               <Card key={key} className="text-center py-4">
                 <div className="text-2xl font-bold text-primary">{statusCounts[key] || 0}</div>
-                <div className="text-xs text-muted-foreground mt-1">{label}</div>
+                <div className="text-xs text-muted-foreground mt-1">{t(`dashboard.status.${key}`)}</div>
               </Card>
             ))}
           </div>
 
           <Tabs defaultValue="applications">
             <TabsList className="mb-6">
-              <TabsTrigger value="applications">Application Tracker ({appList.length})</TabsTrigger>
-              <TabsTrigger value="saved">Saved ({savedList.length})</TabsTrigger>
+              <TabsTrigger value="applications">{t("dashboard.applications")} ({appList.length})</TabsTrigger>
+              <TabsTrigger value="saved">{t("dashboard.saved")} ({savedList.length})</TabsTrigger>
             </TabsList>
 
             <TabsContent value="applications">
@@ -130,10 +106,10 @@ export default function Dashboard() {
               ) : appList.length === 0 ? (
                 <div className="text-center py-16 text-muted-foreground">
                   <GraduationCap className="h-10 w-10 mx-auto mb-3 opacity-30" />
-                  <p className="font-medium">No applications tracked yet</p>
-                  <p className="text-sm mt-1">Browse scholarships and add them to your tracker</p>
+                  <p className="font-medium">{t("dashboard.noApplications")}</p>
+                  <p className="text-sm mt-1">{t("dashboard.noApplicationsDesc")}</p>
                   <Link href="/scholarships">
-                    <Button className="mt-4">Browse Scholarships</Button>
+                    <Button className="mt-4">{t("dashboard.browse")}</Button>
                   </Link>
                 </div>
               ) : (
@@ -154,7 +130,7 @@ export default function Dashboard() {
                             </div>
                             {app.appliedAt && (
                               <div className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
-                                <Calendar className="h-3 w-3" /> Applied: {formatDate(String(app.appliedAt))}
+                                <Calendar className="h-3 w-3" /> {t("dashboard.applied", { date: formatDate(String(app.appliedAt)) })}
                               </div>
                             )}
                             {app.notes && <div className="text-xs text-muted-foreground mt-1 italic">{app.notes}</div>}
@@ -170,8 +146,8 @@ export default function Dashboard() {
                                 <SelectValue />
                               </SelectTrigger>
                               <SelectContent>
-                                {Object.entries(STATUS_LABELS).map(([val, label]) => (
-                                  <SelectItem key={val} value={val}>{label}</SelectItem>
+                                {STATUS_KEYS.map((val) => (
+                                  <SelectItem key={val} value={val}>{t(`dashboard.status.${val}`)}</SelectItem>
                                 ))}
                               </SelectContent>
                             </Select>
@@ -207,10 +183,10 @@ export default function Dashboard() {
               ) : savedList.length === 0 ? (
                 <div className="text-center py-16 text-muted-foreground">
                   <BookmarkX className="h-10 w-10 mx-auto mb-3 opacity-30" />
-                  <p className="font-medium">No saved scholarships yet</p>
-                  <p className="text-sm mt-1">Save scholarships you're interested in</p>
+                  <p className="font-medium">{t("dashboard.noSaved")}</p>
+                  <p className="text-sm mt-1">{t("dashboard.noSavedDesc")}</p>
                   <Link href="/scholarships">
-                    <Button className="mt-4">Browse Scholarships</Button>
+                    <Button className="mt-4">{t("dashboard.browse")}</Button>
                   </Link>
                 </div>
               ) : (
@@ -251,7 +227,7 @@ export default function Dashboard() {
                                 data: { userId, scholarshipId: item.scholarshipId, status: "wishlist" }
                               })}
                             >
-                              Track
+                              {t("dashboard.track")}
                             </Button>
                             <Button
                               variant="ghost"

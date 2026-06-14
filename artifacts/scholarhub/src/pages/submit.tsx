@@ -10,8 +10,10 @@ import { CheckCircle, Send } from "lucide-react";
 import Navbar from "@/components/navbar";
 import { useSubmitOpportunity } from "@workspace/api-client-react";
 import { useToast } from "@/hooks/use-toast";
+import { useTranslation } from "react-i18next";
 
 export default function Submit() {
+  const { t } = useTranslation();
   const { toast } = useToast();
   const [submitted, setSubmitted] = useState(false);
   const [form, setForm] = useState({
@@ -49,11 +51,9 @@ export default function Submit() {
         <main className="container mx-auto px-4 py-20 max-w-xl text-center">
           <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}>
             <CheckCircle className="h-16 w-16 text-green-500 mx-auto mb-4" />
-            <h1 className="text-2xl font-bold font-serif mb-2">Thank You!</h1>
-            <p className="text-muted-foreground mb-6">
-              Your submission has been received and will be reviewed by our team within 2-3 business days.
-            </p>
-            <Button onClick={() => setSubmitted(false)}>Submit Another</Button>
+            <h1 className="text-2xl font-bold font-serif mb-2">{t("submit.successTitle")}</h1>
+            <p className="text-muted-foreground mb-6">{t("submit.successDesc")}</p>
+            <Button onClick={() => setSubmitted(false)}>{t("submit.submitAnother")}</Button>
           </motion.div>
         </main>
       </div>
@@ -66,64 +66,60 @@ export default function Submit() {
       <main className="container mx-auto px-4 py-10 max-w-2xl">
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
           <div className="mb-8">
-            <h1 className="text-3xl font-bold font-serif mb-2">Submit an Opportunity</h1>
-            <p className="text-muted-foreground">
-              Know of a scholarship not listed here? Help the community by submitting it for review.
-            </p>
+            <h1 className="text-3xl font-bold font-serif mb-2">{t("submit.title")}</h1>
+            <p className="text-muted-foreground">{t("submit.subtitle")}</p>
           </div>
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg">Scholarship Details</CardTitle>
+              <CardTitle className="text-lg">{t("submit.details")}</CardTitle>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleSubmit} className="space-y-5">
                 <div className="grid md:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <Label htmlFor="title">Scholarship Title *</Label>
-                    <Input id="title" required value={form.title} onChange={set("title")} placeholder="e.g. Fulbright U.S. Student Program" />
+                    <Label htmlFor="title">{t("submit.scholarshipTitle")} *</Label>
+                    <Input id="title" required value={form.title} onChange={set("title")} placeholder={t("submit.scholarshipTitlePlaceholder")} />
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor="organization">Organization *</Label>
-                    <Input id="organization" required value={form.organization} onChange={set("organization")} placeholder="e.g. U.S. Department of State" />
+                    <Label htmlFor="organization">{t("submit.organization")} *</Label>
+                    <Input id="organization" required value={form.organization} onChange={set("organization")} placeholder={t("submit.organizationPlaceholder")} />
                   </div>
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="description">Description *</Label>
+                  <Label htmlFor="description">{t("submit.description")} *</Label>
                   <Textarea
                     id="description"
                     required
                     rows={4}
                     value={form.description}
                     onChange={set("description")}
-                    placeholder="Describe the scholarship, who it's for, and what it covers..."
+                    placeholder={t("submit.descriptionPlaceholder")}
                   />
                 </div>
 
                 <div className="grid md:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <Label>Funding Type</Label>
+                    <Label>{t("submit.fundingType")}</Label>
                     <Select onValueChange={(v) => setForm((f) => ({ ...f, fundingType: v }))}>
-                      <SelectTrigger><SelectValue placeholder="Select type" /></SelectTrigger>
+                      <SelectTrigger><SelectValue placeholder={t("submit.selectType")} /></SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="Fully Funded">Fully Funded</SelectItem>
-                        <SelectItem value="Partially Funded">Partially Funded</SelectItem>
-                        <SelectItem value="Tuition Waiver">Tuition Waiver</SelectItem>
-                        <SelectItem value="Living Stipend">Living Stipend</SelectItem>
+                        <SelectItem value="Fully Funded">{t("scholarships.fullyFunded")}</SelectItem>
+                        <SelectItem value="Partially Funded">{t("scholarships.partiallyFunded")}</SelectItem>
+                        <SelectItem value="Tuition Waiver">{t("scholarships.tuitionWaiver")}</SelectItem>
+                        <SelectItem value="Living Stipend">{t("scholarships.livingStipend")}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
                   <div className="space-y-1.5">
-                    <Label>Degree Level</Label>
+                    <Label>{t("submit.degreeLevel")}</Label>
                     <Select onValueChange={(v) => setForm((f) => ({ ...f, degreeLevel: v }))}>
-                      <SelectTrigger><SelectValue placeholder="Select level" /></SelectTrigger>
+                      <SelectTrigger><SelectValue placeholder={t("submit.selectLevel")} /></SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="Bachelor">Bachelor</SelectItem>
-                        <SelectItem value="Master">Master</SelectItem>
-                        <SelectItem value="PhD">PhD</SelectItem>
-                        <SelectItem value="Postdoc">Postdoc</SelectItem>
-                        <SelectItem value="Any">Any</SelectItem>
+                        {["Bachelor", "Master", "PhD", "Postdoc", "Any"].map((l) => (
+                          <SelectItem key={l} value={l}>{l}</SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
                   </div>
@@ -131,29 +127,29 @@ export default function Submit() {
 
                 <div className="grid md:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <Label htmlFor="applicationLink">Application URL</Label>
+                    <Label htmlFor="applicationLink">{t("submit.applicationUrl")}</Label>
                     <Input id="applicationLink" type="url" value={form.applicationLink} onChange={set("applicationLink")} placeholder="https://..." />
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor="applicationDeadline">Application Deadline</Label>
+                    <Label htmlFor="applicationDeadline">{t("submit.applicationDeadline")}</Label>
                     <Input id="applicationDeadline" type="date" value={form.applicationDeadline} onChange={set("applicationDeadline")} />
                   </div>
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="fieldOfStudy">Field of Study</Label>
-                  <Input id="fieldOfStudy" value={form.fieldOfStudy} onChange={set("fieldOfStudy")} placeholder="e.g. Engineering, All Fields" />
+                  <Label htmlFor="fieldOfStudy">{t("submit.fieldOfStudy")}</Label>
+                  <Input id="fieldOfStudy" value={form.fieldOfStudy} onChange={set("fieldOfStudy")} placeholder={t("submit.fieldPlaceholder")} />
                 </div>
 
                 <div className="border-t border-border pt-4 mt-2">
-                  <p className="text-sm font-medium mb-3 text-muted-foreground">Your Contact Information</p>
+                  <p className="text-sm font-medium mb-3 text-muted-foreground">{t("submit.contact")}</p>
                   <div className="grid md:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
-                      <Label htmlFor="submitterName">Your Name</Label>
-                      <Input id="submitterName" value={form.submitterName} onChange={set("submitterName")} placeholder="Full name" />
+                      <Label htmlFor="submitterName">{t("submit.yourName")}</Label>
+                      <Input id="submitterName" value={form.submitterName} onChange={set("submitterName")} placeholder={t("submit.yourNamePlaceholder")} />
                     </div>
                     <div className="space-y-1.5">
-                      <Label htmlFor="submitterEmail">Your Email</Label>
+                      <Label htmlFor="submitterEmail">{t("submit.yourEmail")}</Label>
                       <Input id="submitterEmail" type="email" value={form.submitterEmail} onChange={set("submitterEmail")} placeholder="email@example.com" />
                     </div>
                   </div>
@@ -161,7 +157,7 @@ export default function Submit() {
 
                 <Button type="submit" className="w-full" disabled={submitOpportunity.isPending}>
                   <Send className="h-4 w-4 mr-2" />
-                  {submitOpportunity.isPending ? "Submitting..." : "Submit for Review"}
+                  {submitOpportunity.isPending ? t("submit.submitting") : t("submit.submitButton")}
                 </Button>
               </form>
             </CardContent>

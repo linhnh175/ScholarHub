@@ -14,10 +14,12 @@ import { User, Sparkles, Calendar } from "lucide-react";
 import Navbar from "@/components/navbar";
 import { useGetProfile, useUpdateProfile, useGetRecommendations } from "@workspace/api-client-react";
 import { useToast } from "@/hooks/use-toast";
+import { useTranslation } from "react-i18next";
 
 export default function Profile() {
   const { userId: paramUserId } = useParams();
   const userId = paramUserId ?? "user-1";
+  const { t } = useTranslation();
   const { toast } = useToast();
 
   const { data: profile, isLoading, refetch } = useGetProfile(userId, { query: { queryKey: ["profile", userId] } });
@@ -27,7 +29,7 @@ export default function Profile() {
     mutation: {
       onSuccess: () => {
         refetch();
-        toast({ title: "Profile updated" });
+        toast({ title: t("profile.saved") });
       },
       onError: () => toast({ title: "Update failed", variant: "destructive" }),
     },
@@ -84,7 +86,7 @@ export default function Profile() {
             </div>
             <div>
               <h1 className="text-2xl font-bold font-serif">
-                {profile?.firstName ? `${profile.firstName} ${profile.lastName ?? ""}`.trim() : "My Profile"}
+                {profile?.firstName ? `${profile.firstName} ${profile.lastName ?? ""}`.trim() : t("profile.title")}
               </h1>
               <p className="text-sm text-muted-foreground mt-0.5">{profile?.email}</p>
             </div>
@@ -94,14 +96,12 @@ export default function Profile() {
           <Card className="mb-6">
             <CardContent className="p-4">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium">Profile Completion</span>
+                <span className="text-sm font-medium">{t("profile.completion")}</span>
                 <span className="text-sm font-bold text-primary">{completionScore}%</span>
               </div>
               <Progress value={completionScore} className="h-2" />
               {completionScore < 100 && (
-                <p className="text-xs text-muted-foreground mt-2">
-                  Complete your profile to get better scholarship recommendations
-                </p>
+                <p className="text-xs text-muted-foreground mt-2">{t("profile.completionHint")}</p>
               )}
             </CardContent>
           </Card>
@@ -111,7 +111,7 @@ export default function Profile() {
             <div className="md:col-span-2">
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-lg">Profile Information</CardTitle>
+                  <CardTitle className="text-lg">{t("profile.information")}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   {isLoading ? (
@@ -122,36 +122,36 @@ export default function Profile() {
                     <form onSubmit={handleSubmit} className="space-y-4">
                       <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-1.5">
-                          <Label htmlFor="firstName">First Name</Label>
+                          <Label htmlFor="firstName">{t("profile.firstName")}</Label>
                           <Input id="firstName" value={form.firstName} onChange={set("firstName")} />
                         </div>
                         <div className="space-y-1.5">
-                          <Label htmlFor="lastName">Last Name</Label>
+                          <Label htmlFor="lastName">{t("profile.lastName")}</Label>
                           <Input id="lastName" value={form.lastName} onChange={set("lastName")} />
                         </div>
                       </div>
 
                       <div className="space-y-1.5">
-                        <Label htmlFor="email">Email</Label>
+                        <Label htmlFor="email">{t("profile.email")}</Label>
                         <Input id="email" type="email" value={form.email} onChange={set("email")} />
                       </div>
 
                       <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-1.5">
-                          <Label htmlFor="nationality">Nationality</Label>
-                          <Input id="nationality" value={form.nationality} onChange={set("nationality")} placeholder="e.g. Nigerian" />
+                          <Label htmlFor="nationality">{t("profile.nationality")}</Label>
+                          <Input id="nationality" value={form.nationality} onChange={set("nationality")} placeholder={t("profile.nationalityPlaceholder")} />
                         </div>
                         <div className="space-y-1.5">
-                          <Label htmlFor="currentCountry">Current Country</Label>
-                          <Input id="currentCountry" value={form.currentCountry} onChange={set("currentCountry")} placeholder="e.g. United States" />
+                          <Label htmlFor="currentCountry">{t("profile.currentCountry")}</Label>
+                          <Input id="currentCountry" value={form.currentCountry} onChange={set("currentCountry")} placeholder={t("profile.countryPlaceholder")} />
                         </div>
                       </div>
 
                       <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-1.5">
-                          <Label>Degree Level</Label>
+                          <Label>{t("profile.degreeLevel")}</Label>
                           <Select value={form.degreeLevel} onValueChange={(v) => setForm((f) => ({ ...f, degreeLevel: v }))}>
-                            <SelectTrigger><SelectValue placeholder="Select level" /></SelectTrigger>
+                            <SelectTrigger><SelectValue placeholder={t("submit.selectLevel")} /></SelectTrigger>
                             <SelectContent>
                               {["Bachelor", "Master", "PhD", "Postdoc"].map((l) => (
                                 <SelectItem key={l} value={l}>{l}</SelectItem>
@@ -160,23 +160,23 @@ export default function Profile() {
                           </Select>
                         </div>
                         <div className="space-y-1.5">
-                          <Label htmlFor="gpa">GPA</Label>
-                          <Input id="gpa" type="number" step="0.01" min="0" max="4" value={form.gpa} onChange={set("gpa")} placeholder="e.g. 3.8" />
+                          <Label htmlFor="gpa">{t("profile.gpa")}</Label>
+                          <Input id="gpa" type="number" step="0.01" min="0" max="4" value={form.gpa} onChange={set("gpa")} placeholder={t("profile.gpaTip")} />
                         </div>
                       </div>
 
                       <div className="space-y-1.5">
-                        <Label htmlFor="fieldOfStudy">Field of Study</Label>
-                        <Input id="fieldOfStudy" value={form.fieldOfStudy} onChange={set("fieldOfStudy")} placeholder="e.g. Computer Science" />
+                        <Label htmlFor="fieldOfStudy">{t("profile.fieldOfStudy")}</Label>
+                        <Input id="fieldOfStudy" value={form.fieldOfStudy} onChange={set("fieldOfStudy")} placeholder={t("profile.fieldPlaceholder")} />
                       </div>
 
                       <div className="space-y-1.5">
-                        <Label htmlFor="bio">Bio</Label>
-                        <Textarea id="bio" rows={3} value={form.bio} onChange={set("bio")} placeholder="Tell us about yourself and your academic goals..." />
+                        <Label htmlFor="bio">{t("profile.bio")}</Label>
+                        <Textarea id="bio" rows={3} value={form.bio} onChange={set("bio")} placeholder={t("profile.bioPlaceholder")} />
                       </div>
 
                       <Button type="submit" className="w-full" disabled={updateProfile.isPending}>
-                        {updateProfile.isPending ? "Saving..." : "Save Profile"}
+                        {updateProfile.isPending ? t("profile.saving") : t("profile.save")}
                       </Button>
                     </form>
                   )}
@@ -190,14 +190,12 @@ export default function Profile() {
                 <CardHeader>
                   <CardTitle className="text-base flex items-center gap-2">
                     <Sparkles className="h-4 w-4 text-primary" />
-                    Recommended for You
+                    {t("profile.recommendations")}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3 p-4">
                   {recs.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">
-                      Complete your profile to get personalised recommendations.
-                    </p>
+                    <p className="text-sm text-muted-foreground">{t("profile.recommendationsEmpty")}</p>
                   ) : (
                     recs.slice(0, 5).map((s) => (
                       <Link href={`/scholarships/${s.id}`} key={s.id}>
